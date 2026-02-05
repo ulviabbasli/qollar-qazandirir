@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Qollar Qazandırır - ABB</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, #0066CC 35%, #FFF 35%);
+            min-height: 100vh;
+        }
+        .phone-frame {
+            max-width: 375px;
+            margin: 20px auto;
+            background: white;
+            min-height: 812px;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .status-bar {
+            background: linear-gradient(135deg, #0066CC, #0052A3);
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            font-size: 13px;
+        }
+        
+        /* COMPACT HEADER */
+        .header {
+            background: linear-gradient(135deg, #0066CC, #0052A3);
+            padding: 15px;
+            color: white;
+            position: relative;
+        }
+        .back-btn {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .back-btn.visible { display: flex; }
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .greeting { flex: 1; }
+        .greeting h2 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .greeting p {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+        .header-icons {
+            display: flex;
+            gap: 12px;
+            position: absolute;
+            right: 15px;
+            top: 15px;
+        }
+        .icon-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .content {
+            padding: 15px;
+            padding-bottom: 100px;
+        }
+        
+        /* BALANCE CARD - COMPACT */
+        .balance-card {
+            background: linear-gradient(135deg, #8BA7B8, #A8BFC9);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #5a7a8a, #7a9aaa);
+            border-radius: 20px;
+            transform: rotate(45deg);
+            opacity: 0.3;
+        }
+        .balance-label {
+            font-size: 12px;
+            color: #333;
+            margin-bottom: 4px;
+            position: relative;
+            z-index: 1;
+        }
+        .balance-amount {
+            font-size: 32px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        .card-info {
+            display: flex;
+            gap: 10px;
+            font-size: 12px;
+            color: #333;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        .card-actions {
+            display: flex;
+            gap: 6px;
+            position: relative;
+            z-index: 1;
+        }
+        .card-action-btn {
+            flex: 1;
+            background: #0066CC;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        /* STATS - COMPACT */
+        .stats-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .stat-card {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            padding: 12px 10px;
+            border: 1px solid #e0e0e0;
+        }
+        .stat-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        .stat-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 2px;
+        }
+        .stat-label {
+            font-size: 10px;
+            color: #666;
+        }
+        
+        /* STADIUM BANNER - BIG & DETAILED */
+        .stadium-banner {
+            background: linear-gradient(180deg, #87CEEB 0%, #87CEEB 30%, #1a7f3e 30%, #2ea352 70%, #1a7f3e 100%);
+            border-radius: 20px;
+            padding: 0;
+            margin-bottom: 15px;
+            border: 3px solid #FFD700;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 25px rgba(26, 127, 62, 0.4);
+            min-height: 180px;
+        }
+        
+        /* Stadium elements */
+        .stadium-field {
+            position: relative;
+            padding: 20px;
+            height: 180px;
+        }
+        
+        /* Goals */
+        .goal {
+            position: absolute;
+            width: 30px;
+            height: 50px;
+            border: 3px solid white;
+            background: rgba(255,255,255,0.1);
+        }
+        .goal-left {
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            border-left: none;
+            border-radius: 0 8px 8px 0;
+        }
+        .goal-right {
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            border-right: none;
+            border-radius: 8px 0 0 8px;
+        }
+        
+        /* Center line */
+        .center-line {
+            position: absolute;
+            left: 50%;
+            top: 30%;
+            bottom: 0;
+            width: 3px;
+            background: rgba(255,255,255,0.6);
+            transform: translateX(-50%);
+        }
+        
+        /* Center circle */
+        .center-circle {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 60px;
+            height: 60px;
+            border: 3px solid rgba(255,255,255,0.6);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        /* Penalty boxes */
+        .penalty-box {
+            position: absolute;
+            width: 50px;
+            height: 80px;
+            border: 3px solid rgba(255,255,255,0.5);
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .penalty-left {
+            left: 0;
+            border-left: none;
+        }
+        .penalty-right {
+            right: 0;
+            border-right: none;
+        }
+        
+        /* Corner arcs */
+        .corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.4);
+        }
+        .corner-tl {
+            top: 30%;
+            left: 0;
+            border-top: none;
+            border-left: none;
+            border-radius: 0 0 20px 0;
+        }
+        .corner-tr {
+            top: 30%;
+            right: 0;
+            border-top: none;
+            border-right: none;
+            border-radius: 0 0 0 20px;
+        }
+        .corner-bl {
+            bottom: 0;
+            left: 0;
+            border-bottom: none;
+            border-left: none;
+            border-radius: 0 20px 0 0;
+        }
+        .corner-br {
+            bottom: 0;
+            right: 0;
+            border-bottom: none;
+            border-right: none;
+            border-radius: 20px 0 0 0;
+        }
+        
+        /* Ball in center */
+        .stadium-ball {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+            animation: ball-pulse 2s ease-in-out infinite;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.4));
+            z-index: 10;
+        }
+        @keyframes ball-pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+        
+        /* Stadium title */
+        .stadium-title {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 18px;
+            font-weight: 800;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            z-index: 5;
+            text-align: center;
+            width: 90%;
+        }
+        
+        .stadium-subtitle {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+            z-index: 5;
+            background: rgba(0,0,0,0.3);
+            padding: 6px 15px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+        
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 8px;
+        }
+        .tab {
+            flex: 1;
+            padding: 8px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px 8px 0 0;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: #0066CC;
+            color: white;
+            border-color: #0066CC;
+        }
+        
+        /* TABLE */
+        .leaderboard {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        .leaderboard-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0066CC;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            background: #f8f8f8;
+            font-size: 12px;
+        }
+        .leaderboard-rank {
+            width: 25px;
+            font-weight: 700;
+            color: #0066CC;
+        }
+        .leaderboard-name {
+            flex: 1;
+            font-weight: 600;
+        }
+        .leaderboard-score {
+            font-weight: 700;
+            color: #4CD964;
+        }
+        
+        /* HISTORY */
+        .history-item {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        .history-date {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+        .history-matches {
+            font-size: 12px;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        /* COLLAPSIBLE */
+        .collapsible-btn {
+            width: 100%;
+            padding: 12px;
+            background: white;
+            border: 2px solid #0066CC;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0066CC;
+            cursor: pointer;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .collapsible-content {
+            display: none;
+            background: #f8f8f8;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .collapsible-content.active {
+            display: block;
+        }
+        
+        /* MATCH CARDS - COMPACT */
+        .match-card {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 8px;
+            border: 2px solid #e0e0e0;
+        }
+        .match-date {
+            text-align: center;
+            color: #999;
+            font-size: 10px;
+            margin-bottom: 8px;
+        }
+        .match-teams {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .team-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .team-code {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .team-name-small {
+            font-size: 10px;
+            font-weight: 600;
+        }
+        .score-input-manual {
+            width: 45px;
+            height: 45px;
+            font-size: 22px;
+            font-weight: 700;
+            text-align: center;
+            border: 2px solid #0066CC;
+            border-radius: 8px;
+            color: #0066CC;
+        }
+        .score-separator {
+            font-size: 18px;
+            font-weight: 700;
+            color: #999;
+        }
+        .match-prediction {
+            padding: 6px;
+            background: #f8f8f8;
+            border-radius: 6px;
+            font-size: 10px;
+            color: #666;
+            text-align: center;
+        }
+        .match-prediction.filled {
+            background: #e8f0ff;
+            color: #0066CC;
+            font-weight: 600;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #0066CC, #0052A3);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        .btn-primary:disabled {
+            background: #ccc;
+        }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="status-bar">
+            <span>11:10</span>
+            <span>⚽ Qollar Qazandırır</span>
+            <span>🔋</span>
+        </div>
+
+        <div class="header">
+            <div class="back-btn" id="back-btn" onclick="goHome()">←</div>
+            <div class="profile-section">
+                <div class="profile-pic">👤</div>
+                <div class="greeting">
+                    <h2>Salam, Kənan!</h2>
+                    <p id="header-subtitle">Xoş gəlmisiniz</p>
+                </div>
+            </div>
+            <div class="header-icons">
+                <div class="icon-btn">🎨</div>
+                <div class="icon-btn">👁️</div>
+                <div class="icon-btn">🔔</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- HOME SCREEN -->
+            <div class="screen active" id="screen-home">
+                <div class="balance-card">
+                    <div class="balance-label">Gənc kart</div>
+                    <div class="balance-amount">0.00 ₼</div>
+                    <div class="card-info">
+                        <span>VISA •• 7646</span>
+                        <span>10/28</span>
+                        <span>🍎 Pay</span>
+                    </div>
+                    <div class="card-actions">
+                        <button class="card-action-btn">💰 Mədaxil</button>
+                        <button class="card-action-btn">💳 Ödə</button>
+                        <button class="card-action-btn">🔄 Köçür</button>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-value">8.56 ₼</div>
+                        <div class="stat-label">Keşbek</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🎁</div>
+                        <div class="stat-value">9.66 ₼</div>
+                        <div class="stat-label">Gözlənilən ƏDV</div>
+                    </div>
+                </div>
+
+                <!-- STADIUM BANNER -->
+                <div class="stadium-banner" onclick="openCampaign()">
+                    <div class="stadium-field">
+                        <div class="goal goal-left"></div>
+                        <div class="goal goal-right"></div>
+                        <div class="center-line"></div>
+                        <div class="center-circle"></div>
+                        <div class="penalty-box penalty-left"></div>
+                        <div class="penalty-box penalty-right"></div>
+                        <div class="corner corner-tl"></div>
+                        <div class="corner corner-tr"></div>
+                        <div class="corner corner-bl"></div>
+                        <div class="corner corner-br"></div>
+                        <div class="stadium-ball">⚽</div>
+                        <div class="stadium-title">⚽ QOLLAR QAZANDIRIR ⚽</div>
+                        <div class="stadium-subtitle">Futbol həyəcanını hiss et</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <div style="color: #000; font-size: 18px; font-weight: 700; margin-bottom: 10px;">Şablonlar</div>
+                    <div style="background: white; border-radius: 12px; padding: 15px; border: 1px solid #e0e0e0;">
+                        <div style="font-size: 14px; font-weight: 600; color: #000; margin-bottom: 6px;">Qazanc hesabatınız 📊</div>
+                        <div style="font-size: 12px; color: #666;">Aylıq gəlir və xərc hesabatınızı görün</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MATCHES SCREEN -->
+            <div class="screen" id="screen-matches">
+                <!-- TABS -->
+                <div class="tabs">
+                    <div class="tab active" onclick="showTab('tab-matches')">Oyunlar</div>
+                    <div class="tab" onclick="showTab('tab-table')">Cədvəl</div>
+                    <div class="tab" onclick="showTab('tab-history')">Tarixçə</div>
+                </div>
+
+                <!-- TAB: MATCHES -->
+                <div class="tab-content active" id="tab-matches">
+                    <h3 style="color: #0066CC; margin-bottom: 10px; font-size: 16px;">📅 Bugünkü Oyunlar</h3>
+
+                    <div class="match-card">
+                        <div class="match-date">14 İyun 2026</div>
+                        <div class="match-teams">
+                            <div class="team-section">
+                                <div class="team-code">TR</div>
+                                <div class="team-name-small">Türkiyə</div>
+                            </div>
+                            <input type="number" class="score-input-manual" placeholder="0" min="0" max="30">
+                            <div class="score-separator">-</div>
+                            <input type="number" class="score-input-manual" placeholder="0" min="0" max="30">
+                            <div class="team-section">
+                                <div class="team-code">BR</div>
+                                <div class="team-name-small">Braziliya</div>
+                            </div>
+                        </div>
+                        <div class="match-prediction">Təxmininizi daxil edin</div>
+                    </div>
+
+                    <div class="match-card">
+                        <div class="match-date">14 İyun 2026</div>
+                        <div class="match-teams">
+                            <div class="team-section">
+                                <div class="team-code">🏴</div>
+                                <div class="team-name-small">İngiltərə</div>
+                            </div>
+                            <input type="number" class="score-input-manual" placeholder="0" min="0" max="30">
+                            <div class="score-separator">-</div>
+                            <input type="number" class="score-input-manual" placeholder="0" min="0" max="30">
+                            <div class="team-section">
+                                <div class="team-code">ES</div>
+                                <div class="team-name-small">İspaniya</div>
+                            </div>
+                        </div>
+                        <div class="match-prediction">Təxmininizi daxil edin</div>
+                    </div>
+
+                    <div class="match-card">
+                        <div class="match-date">15 İyun 2026</div>
+                        <div class="match-teams">
+                            <div class="team-section">
+                                <div class="team-code">FR</div>
+                                <div class="team-name-small">Fransa</div>
+                            </div>
+                            <input type="number" class="score-input-manual" placeholder="0" min="0" max="30">
+                            <div class="score-separator">-</div>
+                            <input type="number" class="score-input-manual" placeholder="0" min="0" max="30">
+                            <div class="team-section">
+                                <div class="team-code">DK</div>
+                                <div class="team-name-small">Danimarka</div>
+                            </div>
+                        </div>
+                        <div class="match-prediction">Təxmininizi daxil edin</div>
+                    </div>
+
+                    <button class="btn-primary">Təsdiqlə</button>
+
+                    <!-- COLLAPSIBLE RULES -->
+                    <button class="collapsible-btn" onclick="toggleCollapsible('rules')">
+                        🎯 Qol Qazanma Qaydaları
+                        <span id="rules-icon">▼</span>
+                    </button>
+                    <div class="collapsible-content" id="rules">
+                        <div style="margin-bottom: 8px;"><strong>✅ Dəqiq hesab:</strong> 5 qol</div>
+                        <div style="margin-bottom: 8px;"><strong>✅ Yalnız qalib:</strong> 3 qol</div>
+                        <div style="margin-bottom: 8px;"><strong>✅ Heç-heçə dəqiq:</strong> 5 qol</div>
+                        <div style="margin-bottom: 8px;"><strong>✅ Heç-heçə səhv:</strong> 3 qol</div>
+                        <div><strong>✅ Dövriyyə:</strong> Hər 20+ AZN = 1 qol</div>
+                    </div>
+
+                    <button class="collapsible-btn" onclick="toggleCollapsible('terms')">
+                        📋 Kampaniya Şərtləri
+                        <span id="terms-icon">▼</span>
+                    </button>
+                    <div class="collapsible-content" id="terms">
+                        <div style="margin-bottom: 8px;"><strong>🎮 İştirak:</strong> Oyun başlamazdan əvvəl təsdiqləyin</div>
+                        <div style="margin-bottom: 8px;"><strong>⏰ Müddət:</strong> Dünya Çempionatı 2026</div>
+                        <div style="margin-bottom: 8px;"><strong>🏆 Qaliblər:</strong> Top 100</div>
+                        <div><strong>💳 Əməliyyatlar:</strong> Min 20 AZN</div>
+                    </div>
+                </div>
+
+                <!-- TAB: TABLE -->
+                <div class="tab-content" id="tab-table">
+                    <div class="tabs" style="border: none; padding: 0; margin-bottom: 10px;">
+                        <div class="tab active" onclick="showTableTab('general')">Ümumi</div>
+                        <div class="tab" onclick="showTableTab('friends')">Dostlar</div>
+                    </div>
+
+                    <div id="table-general" class="leaderboard">
+                        <div class="leaderboard-title">🏆 Top 100</div>
+                        <div class="leaderboard-item">
+                            <div class="leaderboard-rank">🥇</div>
+                            <div class="leaderboard-name">Ayşə M.</div>
+                            <div class="leaderboard-score">47 qol</div>
+                        </div>
+                        <div class="leaderboard-item">
+                            <div class="leaderboard-rank">🥈</div>
+                            <div class="leaderboard-name">Elvin R.</div>
+                            <div class="leaderboard-score">42 qol</div>
+                        </div>
+                        <div class="leaderboard-item">
+                            <div class="leaderboard-rank">🥉</div>
+                            <div class="leaderboard-name">Nigar K.</div>
+                            <div class="leaderboard-score">38 qol</div>
+                        </div>
+                        <div class="leaderboard-item" style="background: #e8f0ff;">
+                            <div class="leaderboard-rank">5</div>
+                            <div class="leaderboard-name">🎯 Siz</div>
+                            <div class="leaderboard-score">0 qol</div>
+                        </div>
+                    </div>
+
+                    <div id="table-friends" class="leaderboard" style="display: none;">
+                        <div class="leaderboard-title">👥 Dostlar Sıralaması</div>
+                        <div style="text-align: center; padding: 20px; color: #999; font-size: 12px;">
+                            <div style="margin-bottom: 10px;">📱</div>
+                            <div>Dostlarınızı görmək üçün kontaktlara icazə verin</div>
+                            <button style="margin-top: 10px; padding: 8px 15px; background: #0066CC; color: white; border: none; border-radius: 8px; font-size: 12px;">İcazə ver</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: HISTORY -->
+                <div class="tab-content" id="tab-history">
+                    <h3 style="color: #0066CC; margin-bottom: 10px; font-size: 16px;">📅 Tarixçə</h3>
+                    <div class="history-item">
+                        <div class="history-date">13 İyun 2026</div>
+                        <div class="history-matches">
+                            TR 2-1 BR ✅ (5 qol)<br>
+                            🏴 1-0 ES ❌ (0 qol)<br>
+                            FR 3-2 DK ✅ (5 qol)
+                        </div>
+                    </div>
+                    <div class="history-item">
+                        <div class="history-date">12 İyun 2026</div>
+                        <div class="history-matches">
+                            DE 1-1 IT ✅ (3 qol)<br>
+                            PT 2-0 NL ✅ (5 qol)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openCampaign() {
+            document.getElementById('screen-home').classList.remove('active');
+            document.getElementById('screen-matches').classList.add('active');
+            document.getElementById('back-btn').classList.add('visible');
+            document.getElementById('header-subtitle').textContent = 'Təxminlərinizi edin';
+        }
+
+        function goHome() {
+            document.getElementById('screen-matches').classList.remove('active');
+            document.getElementById('screen-home').classList.add('active');
+            document.getElementById('back-btn').classList.remove('visible');
+            document.getElementById('header-subtitle').textContent = 'Xoş gəlmisiniz';
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function showTableTab(type) {
+            document.querySelectorAll('#tab-table .tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            if(type === 'general') {
+                document.getElementById('table-general').style.display = 'block';
+                document.getElementById('table-friends').style.display = 'none';
+            } else {
+                document.getElementById('table-general').style.display = 'none';
+                document.getElementById('table-friends').style.display = 'block';
+            }
+        }
+
+        function toggleCollapsible(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById(id + '-icon');
+            content.classList.toggle('active');
+            icon.textContent = content.classList.contains('active') ? '▲' : '▼';
+        }
+    </script>
+</body>
+</html>
